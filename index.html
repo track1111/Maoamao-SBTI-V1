@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐱 猫格测试 SBTI - 200题库版</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #eee; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; }
+    header { text-align: center; padding: 40px 0; }
+    h1 { font-size: 2.5em; margin-bottom: 10px; }
+    .subtitle { color: #888; font-size: 1.1em; }
+    .progress { background: #333; height: 6px; border-radius: 3px; margin-bottom: 30px; overflow: hidden; }
+    .progress-bar { background: linear-gradient(90deg, #ff6b6b, #feca57); height: 100%; transition: width 0.3s ease; width: 0%; }
+    .question-card { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 30px; margin-bottom: 20px; }
+    .question-card { display: none; }
+    .question-card.active { display: block; }
+    .question-num { color: #feca57; font-size: 0.9em; margin-bottom: 10px; }
+    .question-text { font-size: 1.3em; margin-bottom: 25px; line-height: 1.6; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option { background: rgba(255,255,255,0.08); border: 2px solid transparent; border-radius: 12px; padding: 18px 20px; cursor: pointer; transition: all 0.2s; font-size: 1.05em; }
+    .option:hover { background: rgba(255,255,255,0.15); border-color: #feca57; }
+    .result-card { display: none; text-align: center; padding: 40px; }
+    .result-card.active { display: block; }
+    .result-type { font-size: 4em; margin: 20px 0; background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .result-name { font-size: 2em; margin-bottom: 10px; }
+    .result-desc { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 25px; margin: 20px 0; text-align: left; line-height: 1.8; }
+    .result-features { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-top: 15px; text-align: left; }
+    .result-features h4 { color: #feca57; margin-bottom: 12px; font-size: 1em; }
+    .feature-list { list-style: none; }
+    .feature-list li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.95em; }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li::before { content: "• "; color: #feca57; }
+    .dimension-result { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; }
+    .dim { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 15px 10px; font-size: 0.9em; }
+    .dim-label { color: #888; font-size: 0.8em; }
+    .dim-value { font-size: 1.4em; font-weight: bold; color: #feca57; }
+    .btn { background: linear-gradient(90deg, #ff6b6b, #feca57); border: none; color: #1a1a2e; padding: 15px 40px; border-radius: 30px; font-size: 1.1em; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    .btn:hover { transform: scale(1.05); }
+    .btn-group { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+    .intro-card { text-align: center; padding: 50px 20px; }
+    .intro-card h2 { margin: 20px 0; }
+    .intro-card p { color: #aaa; line-height: 1.8; margin-bottom: 30px; }
+    @media (max-width: 500px) { .dimension-result { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🐱 猫格测试</h1>
+      <p class="subtitle">SBTI - 200题库随机抽取15题</p>
+    </header>
+    <div class="progress"><div class="progress-bar"></div></div>
+    <div class="question-card active" id="intro">
+      <div class="intro-card">
+        <h2>你是什么类型的猫？</h2>
+        <p>从200题题库中随机抽取15题<br>基于荣格性格类型理论，结合猫咪行为特征</p>
+        <p style="color:#666;font-size:0.9em">根据你家猫的真实行为选择</p>
+        <button class="btn" onclick="startTest()">开始测试 →</button>
+      </div>
+    </div>
+    <script>
+    var allQuestions = 
+[
+  {
+    "dim": "E",
+    "q": "家里来客人时，你的猫通常：",
+    "a": "冲出去求撸，疯狂蹭腿",
+    "b": "躲起来不见人"
+  },
+  {
+    "dim": "E",
+    "q": "带猫出门（用猫包或牵引绳）：",
+    "a": "明显兴奋，想往外钻",
+    "b": "紧张发抖，想缩回去"
+  },
+  {
+    "dim": "E",
+    "q": "看到窗外有人经过：",
+    "a": "大声嚎叫，试图引起注意",
+    "b": "瞥一眼然后继续睡觉"
+  },
+  {
+    "dim": "E",
+    "q": "和其他猫/狗相处：",
+    "a": "主动社交，敢于接近",
+    "b": "保持距离甚至哈气"
+  },
+  {
+    "dim": "E",
+    "q": "你回家时猫的反应：",
+    "a": "激动迎接，喵喵叫",
+    "b": "抬个头看你一眼"
+  },
+  {
+    "dim": "E",
+    "q": "遇到新环境（如新家）：",
+    "a": "立刻探索巡逻",
+    "b": "先躲起来观察"
+  },
+  {
+    "dim": "E",
+    "q": "你吃东西时猫的反应：",
+    "a": "围着转，强行索食",
+    "b": "淡定路过或不感兴趣"
+  },
+  {
+    "dim": "E",
+    "q": "出门时猫的表现：",
+    "a": "想趁机溜出去",
+    "b": "只要你在就安心"
+  },
+  {
+    "dim": "E",
+    "q": "看到其他猫经过窗口：",
+    "a": "激动嚎叫",
+    "b": "完全无视"
+  },
+  {
+    "dim": "E",
+    "q": "新猫来家里：",
+    "a": "主动接近嗅闻",
+    "b": "高度警惕"
+  },
+  {
+    "dim": "E",
+    "q": "你打电话时：",
+    "a": "凑过来要关注",
+    "b": "自顾自"
+  },
+  {
+    "dim": "E",
+    "q": "家里举行聚会：",
+    "a": "成为社交中心",
+    "b": "躲得远远的"
+  },
+  {
+    "dim": "E",
+    "q": "遇到快递员：",
+    "a": "大声示威",
+    "b": "秒躲起来"
+  },
+  {
+    "dim": "E",
+    "q": "在陌生地方：",
+    "a": "四处探索",
+    "b": "缩成一团"
+  },
+  {
+    "dim": "E",
+    "q": "看到新来的猫爬架：",
+    "a": "立即跳上去",
+    "b": "观察很久才敢玩"
+  },
+  {
+    "dim": "E",
+    "q": "对你说话的回应：",
+    "a": "喵喵回應",
+    "b": "用尾巴回应"
+  },
+  {
+    "dim": "E",
+    "q": "带你出门（你在前面走）：",
+    "a": "跟着你走",
+    "b": "待在家里"
+  },
+  {
+    "dim": "E",
+    "q": "有新人来家里：",
+    "a": "检查新人",
+    "b": "不关心"
+  },
+  {
+    "dim": "E",
+    "q": "别的猫吃它食物：",
+    "a": "当场阻止",
+    "b": "默默接受"
+  },
+  {
+    "dim": "E",
+    "q": "你做饭时：",
+    "a": "在厨房陪",
+    "b": "在客厅等"
+  },
+  {
+    "dim": "E",
+    "q": "你玩手机时：",
+    "a": "来抢手机",
+    "b": "睡觉"
+  },
+  {
+    "dim": "E",
+    "q": "遇到认识的猫：",
+    "a": "热情打招呼",
+    "b": "装不认识"
+  },
+  {
+    "dim": "E",
+    "q": "天气好时：",
+    "a": "想出去晒太阳",
+    "b": "在阴凉处待"
+  },
+  {
+    "dim": "E",
+    "q": "听到门铃声：",
+    "a": "激动冲到门口",
+    "b": "警惕但不动"
+  },
+  {
+    "dim": "E",
+    "q": "你去洗手间：",
+    "a": "要跟着",
+    "b": "不理会"
+  },
+  {
+    "dim": "E",
+    "q": "看到蝴蝶/飞虫：",
+    "a": "追着跑",
+    "b": "看一眼继续睡"
+  },
+  {
+    "dim": "E",
+    "q": "你不在家时：",
+    "a": "会烦躁",
+    "b": "会很平静"
+  },
+  {
+    "dim": "E",
+    "q": "有新家具：",
+    "a": "立即占领",
+    "b": "先闻闻"
+  },
+  {
+    "dim": "E",
+    "q": "碰到它的朋友：",
+    "a": "很兴奋",
+    "b": "爱答不理"
+  },
+  {
+    "dim": "E",
+    "q": "你看书时：",
+    "a": "要躺在书上",
+    "b": "在旁边睡"
+  },
+  {
+    "dim": "E",
+    "q": "去宠物店：",
+    "a": "很兴奋",
+    "b": "很紧张"
+  },
+  {
+    "dim": "E",
+    "q": "看见小鸟：",
+    "a": "很激动",
+    "b": "没兴趣"
+  },
+  {
+    "dim": "E",
+    "q": "给你踩奶：",
+    "a": "边踩边看",
+    "b": "埋头踩"
+  },
+  {
+    "dim": "E",
+    "q": "听到你的脚步：",
+    "a": "门口等",
+    "b": "躺着不动"
+  },
+  {
+    "dim": "E",
+    "q": "带你上床：",
+    "a": "要一起",
+    "b": "才不要"
+  },
+  {
+    "dim": "E",
+    "q": "遇到陌生人抱：",
+    "a": "让抱",
+    "b": "挣脱"
+  },
+  {
+    "dim": "E",
+    "q": "喝你杯子里的水：",
+    "a": "正大光明喝",
+    "b": "偷偷喝"
+  },
+  {
+    "dim": "E",
+    "q": "你在做饭：",
+    "a": "一直守着",
+    "b": "不关心"
+  },
+  {
+    "dim": "E",
+    "q": "看到猫包/牵引绳：",
+    "a": "知道要去玩",
+    "b": "知道要去医院"
+  },
+  {
+    "dim": "E",
+    "q": "你生病时：",
+    "a": "全程陪",
+    "b": "继续玩"
+  },
+  {
+    "dim": "E",
+    "q": "听到奇怪动静：",
+    "a": "要去查看",
+    "b": "装没听到"
+  },
+  {
+    "dim": "E",
+    "q": "有新玩具：",
+    "a": "立即玩",
+    "b": "兴趣不大"
+  },
+  {
+    "dim": "E",
+    "q": "你在吃饭：",
+    "a": "要坐在旁边",
+    "b": "躺远处"
+  },
+  {
+    "dim": "E",
+    "q": "看见你化妆：",
+    "a": "好奇看",
+    "b": "不关心"
+  },
+  {
+    "dim": "E",
+    "q": "有新衣服：",
+    "a": "要蹭新衣服",
+    "b": "不感兴趣"
+  },
+  {
+    "dim": "E",
+    "q": "你哭时：",
+    "a": "来安慰",
+    "b": "困惑看着"
+  },
+  {
+    "dim": "E",
+    "q": "你在锻炼：",
+    "a": "来捣乱",
+    "b": "看着"
+  },
+  {
+    "dim": "E",
+    "q": "有新零食：",
+    "a": "超级激动",
+    "b": "谨慎尝试"
+  },
+  {
+    "dim": "E",
+    "q": "看到电视里动物：",
+    "a": "跟着叫",
+    "b": "不关心"
+  },
+  {
+    "dim": "E",
+    "q": "你用电脑时：",
+    "a": "要键盘上",
+    "b": "旁边睡觉"
+  },
+  {
+    "dim": "S",
+    "q": "桌上出现新物品：",
+    "a": "立刻扑上去研究",
+    "b": "好奇但不敢靠近"
+  },
+  {
+    "dim": "S",
+    "q": "听到意外声音（如异响）：",
+    "a": "立刻进入警戒状态",
+    "b": "发呆或继续干饭"
+  },
+  {
+    "dim": "S",
+    "q": "看到窗外的小鸟/虫子：",
+    "a": "极度兴奋，疯狂抓窗",
+    "b": "看两眼兴趣全无"
+  },
+  {
+    "dim": "S",
+    "q": "你拿出新玩具：",
+    "a": "立刻扑上来玩",
+    "b": "爱答不理"
+  },
+  {
+    "dim": "S",
+    "q": "家里布局变化（如搬家具）：",
+    "a": "立刻发现并检查",
+    "b": "完全没感觉"
+  },
+  {
+    "dim": "S",
+    "q": "发现食物/零食：",
+    "a": "立刻冲过去",
+    "b": "等会再吃也行"
+  },
+  {
+    "dim": "S",
+    "q": "听到塑料袋声：",
+    "a": "超级激动要吃的",
+    "b": "毫无反应"
+  },
+  {
+    "dim": "S",
+    "q": "遇到前所未见的事物：",
+    "a": "充满好奇直接试探",
+    "b": "保持警惕后退"
+  },
+  {
+    "dim": "S",
+    "q": "看到新开的花：",
+    "a": "闻来闻去",
+    "b": "不关心"
+  },
+  {
+    "dim": "S",
+    "q": "电器的新声音：",
+    "a": "过来查看",
+    "b": "继续睡觉"
+  },
+  {
+    "dim": "S",
+    "q": "地板上多了东西：",
+    "a": "必须检查",
+    "b": "跨过去"
+  },
+  {
+    "dim": "S",
+    "q": "新买的猫窝：",
+    "a": "立即躺",
+    "b": "试探后躺"
+  },
+  {
+    "dim": "S",
+    "q": "遇到不认识的物体：",
+    "a": "用爪子试探",
+    "b": "远距离观察"
+  },
+  {
+    "dim": "S",
+    "q": "食物换成新品牌：",
+    "a": "立刻发现并拒绝",
+    "b": "照吃不误"
+  },
+  {
+    "dim": "S",
+    "q": "环境里新气味：",
+    "a": "到处嗅",
+    "b": "忽略"
+  },
+  {
+    "dim": "S",
+    "q": "看到镜子里自己：",
+    "a": "炸毛或互动",
+    "b": "无视"
+  },
+  {
+    "dim": "S",
+    "q": "新猫砂：",
+    "a": "立刻发现不用",
+    "b": "正常用"
+  },
+  {
+    "dim": "S",
+    "q": "家里多了一盆植物：",
+    "a": "仔细检查",
+    "b": "不感兴趣"
+  },
+  {
+    "dim": "S",
+    "q": "新买的垫子：",
+    "a": "必须躺上去",
+    "b": "继续用旧的"
+  },
+  {
+    "dim": "S",
+    "q": "看到新包装：",
+    "a": "研究包装",
+    "b": "不关心"
+  },
+  {
+    "dim": "S",
+    "q": "你换香水：",
+    "a": "一直闻",
+    "b": "没反应"
+  },
+  {
+    "dim": "S",
+    "q": "新窗帘：",
+    "a": "抓来抓去",
+    "b": "不关心"
+  },
+  {
+    "dim": "S",
+    "q": "家电运转新声音：",
+    "a": "警惕",
+    "b": "习惯"
+  },
+  {
+    "dim": "S",
+    "q": "新碗：",
+    "a": "必须用新的",
+    "b": "无所谓"
+  },
+  {
+    "dim": "S",
+    "q": "看到新颜色：",
+    "a": "注意并接近",
+    "b": "没反应"
+  },
+  {
+    "dim": "S",
+    "q": "遇到新零食包装：",
+    "a": "研究怎么开",
+    "b": "等你开"
+  },
+  {
+    "dim": "S",
+    "q": "家里摆设变了：",
+    "a": "巡逻检查",
+    "b": "没发现"
+  },
+  {
+    "dim": "S",
+    "q": "新电视画面：",
+    "a": "认真看",
+    "b": "睡觉"
+  },
+  {
+    "dim": "S",
+    "q": "新家具材料：",
+    "a": "抓一抓",
+    "b": "不感兴趣"
+  },
+  {
+    "dim": "S",
+    "q": "陌生环境气味：",
+    "a": "标记自己的",
+    "b": "忽略"
+  },
+  {
+    "dim": "S",
+    "q": "新猫爬架：",
+    "a": "每层检查",
+    "b": "用熟悉的"
+  },
+  {
+    "dim": "S",
+    "q": "改变喂食地点：",
+    "a": "发现并困惑",
+    "b": "跟着去"
+  },
+  {
+    "dim": "S",
+    "q": "新床单：",
+    "a": "先抓一抓",
+    "b": "直接躺"
+  },
+  {
+    "dim": "S",
+    "q": "新椅子：",
+    "a": "占领",
+    "b": "观望"
+  },
+  {
+    "dim": "S",
+    "q": "新袋子：",
+    "a": "要进去",
+    "b": "不感兴趣"
+  },
+  {
+    "dim": "S",
+    "q": "空调新声音：",
+    "a": "查看",
+    "b": "忽略"
+  },
+  {
+    "dim": "S",
+    "q": "新电视遥控：",
+    "a": "按来按去",
+    "b": "不关心"
+  },
+  {
+    "dim": "S",
+    "q": "新窗帘杆：",
+    "a": "想爬",
+    "b": "不感兴趣"
+  },
+  {
+    "dim": "S",
+    "q": "新水碗：",
+    "a": "必须喝新的",
+    "b": "那个都行"
+  },
+  {
+    "dim": "S",
+    "q": "看到新鞋子：",
+    "a": "闻+抓",
+    "b": "无视"
+  },
+  {
+    "dim": "S",
+    "q": "新地毯：",
+    "a": "先试探",
+    "b": "直接躺"
+  },
+  {
+    "dim": "S",
+    "q": "新纸箱：",
+    "a": "立刻进",
+    "b": "选旧的"
+  },
+  {
+    "dim": "S",
+    "q": "新门垫：",
+    "a": "检查",
+    "b": "踩过"
+  },
+  {
+    "dim": "S",
+    "q": "新沙发套：",
+    "a": "仔细闻",
+    "b": "躺下就睡"
+  },
+  {
+    "dim": "S",
+    "q": "新空气清新剂：",
+    "a": "嗅半天",
+    "b": "没感觉"
+  },
+  {
+    "dim": "S",
+    "q": "新墙纸：",
+    "a": "抓一抓",
+    "b": "不关心"
+  },
+  {
+    "dim": "S",
+    "q": "邻居新装修声：",
+    "a": "盯着墙",
+    "b": "忽略"
+  },
+  {
+    "dim": "S",
+    "q": "你换新车：",
+    "a": "仔细检查",
+    "b": "躺着"
+  },
+  {
+    "dim": "S",
+    "q": "新家具入场：",
+    "a": "巡逻一圈",
+    "b": "继续睡"
+  },
+  {
+    "dim": "S",
+    "q": "花园新植物：",
+    "a": "检查",
+    "b": "不关心"
+  },
+  {
+    "dim": "T",
+    "q": "猫犯错被抓现行时：",
+    "a": "梗着脖子不服",
+    "b": "秒变小可怜"
+  },
+  {
+    "dim": "T",
+    "q": "你吃独食时猫的做法：",
+    "a": "直接上手抢",
+    "b": "喵喵道德绑架"
+  },
+  {
+    "dim": "T",
+    "q": "猫与其他猫打架：",
+    "a": "分析形势再决定打不打",
+    "b": "先凶了再说"
+  },
+  {
+    "dim": "T",
+    "q": "面对新食物：",
+    "a": "先尝一口再决定",
+    "b": "闻很久才吃"
+  },
+  {
+    "dim": "F",
+    "q": "你心情不好时猫的表现：",
+    "a": "安静陪在身边",
+    "b": "自顾自玩"
+  },
+  {
+    "dim": "F",
+    "q": "你生病/不舒服时：",
+    "a": "变得特别粘人",
+    "b": "和平常一样"
+  },
+  {
+    "dim": "F",
+    "q": "你哭泣时猫的反应：",
+    "a": "来安慰你",
+    "b": "困惑看着"
+  },
+  {
+    "dim": "T",
+    "q": "肚子饿时表现：",
+    "a": "直接了当要吃的",
+    "b": "哼唧撒喵求救"
+  },
+  {
+    "dim": "T",
+    "q": "被教训时：",
+    "a": "顶嘴",
+    "b": "装委屈"
+  },
+  {
+    "dim": "F",
+    "q": "你加班时：",
+    "a": "陪在旁边",
+    "b": "自己去玩"
+  },
+  {
+    "dim": "T",
+    "q": "遇到挑衅：",
+    "a": "直接上",
+    "b": "先观察"
+  },
+  {
+    "dim": "F",
+    "q": "分离后重逢：",
+    "a": "超级激动",
+    "b": "正常迎接"
+  },
+  {
+    "dim": "T",
+    "q": "抢东西输掉：",
+    "a": "再想办法抢",
+    "b": "放弃"
+  },
+  {
+    "dim": "F",
+    "q": "你回家晚时：",
+    "a": "等你很久",
+    "b": "没所谓"
+  },
+  {
+    "dim": "T",
+    "q": "被阻止做想做的事：",
+    "a": "反抗",
+    "b": "接受"
+  },
+  {
+    "dim": "F",
+    "q": "你出差回来：",
+    "a": "非常粘你",
+    "b": "和平常一样"
+  },
+  {
+    "dim": "T",
+    "q": "遇到比自己大的猫：",
+    "a": "评估实力",
+    "b": "直接凶"
+  },
+  {
+    "dim": "F",
+    "q": "你换衣服出门：",
+    "a": "依依不舍",
+    "b": "继续睡觉"
+  },
+  {
+    "dim": "T",
+    "q": "被逼做不愿的事：",
+    "a": "表达不满",
+    "b": "默默忍受"
+  },
+  {
+    "dim": "F",
+    "q": "你哭时来安慰：",
+    "a": "舔眼泪",
+    "b": "叫声回应"
+  },
+  {
+    "dim": "T",
+    "q": "面对选择：",
+    "a": "快速决定",
+    "b": "犹豫不决"
+  },
+  {
+    "dim": "F",
+    "q": "你睡觉时：",
+    "a": "守在你身边",
+    "b": "各睡各的"
+  },
+  {
+    "dim": "T",
+    "q": "遇到困难：",
+    "a": "想办法解决",
+    "b": "求助"
+  },
+  {
+    "dim": "F",
+    "q": "你起床时：",
+    "a": "来迎接",
+    "b": "抬个头"
+  },
+  {
+    "dim": "T",
+    "q": "做事优先级：",
+    "a": "按计划来",
+    "b": "看心情"
+  },
+  {
+    "dim": "F",
+    "q": "你吃饭时：",
+    "a": "想和你一起",
+    "b": "等自己的"
+  },
+  {
+    "dim": "T",
+    "q": "被误解：",
+    "a": "要解释",
+    "b": "算了"
+  },
+  {
+    "dim": "F",
+    "q": "你打电话：",
+    "a": "要安静听",
+    "b": "继续闹"
+  },
+  {
+    "dim": "T",
+    "q": "冲突中：",
+    "a": "据理力争",
+    "b": "退让"
+  },
+  {
+    "dim": "F",
+    "q": "你累时：",
+    "a": "不吵你",
+    "b": "继续闹"
+  },
+  {
+    "dim": "T",
+    "q": "面对新规则：",
+    "a": "质疑",
+    "b": "遵守"
+  },
+  {
+    "dim": "F",
+    "q": "你生病喂药：",
+    "a": "勉强吃",
+    "b": "吐出来"
+  },
+  {
+    "dim": "T",
+    "q": "有矛盾：",
+    "a": "说清楚",
+    "b": "生闷气"
+  },
+  {
+    "dim": "F",
+    "q": "你心情好时：",
+    "a": "更粘你",
+    "b": "差不多"
+  },
+  {
+    "dim": "T",
+    "q": "被比较：",
+    "a": "要面子",
+    "b": "无所谓"
+  },
+  {
+    "dim": "F",
+    "q": "家庭地位：",
+    "a": "在乎",
+    "b": "无所谓"
+  },
+  {
+    "dim": "T",
+    "q": "遇到挫折：",
+    "a": "再尝试",
+    "b": "放弃"
+  },
+  {
+    "dim": "F",
+    "q": "你笑时：",
+    "a": "来互动",
+    "b": "看看"
+  },
+  {
+    "dim": "T",
+    "q": "有自己的想法：",
+    "a": "坚持",
+    "b": "听你的"
+  },
+  {
+    "dim": "F",
+    "q": "你喝茶时：",
+    "a": "要尝",
+    "b": "不感兴趣"
+  },
+  {
+    "dim": "T",
+    "q": "领地被侵：",
+    "a": "主动守护",
+    "b": "看你处理"
+  },
+  {
+    "dim": "F",
+    "q": "你做饭烫到：",
+    "a": "关心",
+    "b": "继续等"
+  },
+  {
+    "dim": "T",
+    "q": "做错事：",
+    "a": "找借口",
+    "b": "装无辜"
+  },
+  {
+    "dim": "F",
+    "q": "你睡觉打呼：",
+    "a": "来表示",
+    "b": "习惯了"
+  },
+  {
+    "dim": "T",
+    "q": "你阻止它：",
+    "a": "讲道理",
+    "b": "耍赖"
+  },
+  {
+    "dim": "F",
+    "q": "你喝水：",
+    "a": "也要喝",
+    "b": "不用"
+  },
+  {
+    "dim": "T",
+    "q": "犯错后：",
+    "a": "梗着脖子",
+    "b": "蹭腿求饶"
+  },
+  {
+    "dim": "F",
+    "q": "打雷时：",
+    "a": "来找你",
+    "b": "自己躲"
+  },
+  {
+    "dim": "T",
+    "q": "被批评：",
+    "a": "不接受",
+    "b": "委屈"
+  },
+  {
+    "dim": "F",
+    "q": "你出门：",
+    "a": "依依不舍",
+    "b": "头也不回"
+  },
+  {
+    "dim": "J",
+    "q": "早上叫醒你的方式：",
+    "a": "准时定点踩脸",
+    "b": "想啥时候叫啥时候叫"
+  },
+  {
+    "dim": "J",
+    "q": "猫砂盆脏了：",
+    "a": "憋着不上或乱拉",
+    "b": "无视接着用"
+  },
+  {
+    "dim": "J",
+    "q": "吃饭时间：",
+    "a": "到点就催，准时干饭",
+    "b": "饿了就吃，不急"
+  },
+  {
+    "dim": "J",
+    "q": "日常活动规律：",
+    "a": "相对固定的时间表",
+    "b": "随时随地想干嘛干嘛"
+  },
+  {
+    "dim": "P",
+    "q": "睡觉地点：",
+    "a": "看心情换地方",
+    "b": "固定几个老位置"
+  },
+  {
+    "dim": "P",
+    "q": "打碎东西后：",
+    "a": "迅速逃离现场",
+    "b": "继续干自己的"
+  },
+  {
+    "dim": "P",
+    "q": "你在家办公时：",
+    "a": "想躺哪躺哪",
+    "b": "必须在你旁边"
+  },
+  {
+    "dim": "J",
+    "q": "每天固定的吃饭点：",
+    "a": "到点准时等",
+    "b": "随时可以吃"
+  },
+  {
+    "dim": "P",
+    "q": "日常作息：",
+    "a": "随性",
+    "b": "规律"
+  },
+  {
+    "dim": "J",
+    "q": "猫砂位置换了：",
+    "a": "拒绝使用",
+    "b": "找找就用"
+  },
+  {
+    "dim": "P",
+    "q": "睡觉时��不��定：",
+    "a": "随时睡",
+    "b": "到点睡"
+  },
+  {
+    "dim": "J",
+    "q": "喂食时间表：",
+    "a": "严格遵守",
+    "b": "无所谓"
+  },
+  {
+    "dim": "P",
+    "q": "活动范围：",
+    "a": "看心情",
+    "b": "固定区域"
+  },
+  {
+    "dim": "J",
+    "q": "吃饭地点：",
+    "a": "固定",
+    "b": "换着吃"
+  },
+  {
+    "dim": "P",
+    "q": "猫砂种类：",
+    "a": "哪个都行",
+    "b": "只用某种"
+  },
+  {
+    "dim": "J",
+    "q": "早上几点醒：",
+    "a": "固定时间",
+    "b": "自然醒"
+  },
+  {
+    "dim": "P",
+    "q": "无聊时：",
+    "a": "到处逛",
+    "b": "睡觉"
+  },
+  {
+    "dim": "J",
+    "q": "吃完饭习惯：",
+    "a": "等下一顿",
+    "b": "继续吃"
+  },
+  {
+    "dim": "P",
+    "q": "玩具玩法：",
+    "a": "创新",
+    "b": "老一套"
+  },
+  {
+    "dim": "J",
+    "q": "睡觉前仪式：",
+    "a": "固定流程",
+    "b": "直接睡"
+  },
+  {
+    "dim": "P",
+    "q": "喝水的习惯：",
+    "a": "随时喝",
+    "b": "定点喝"
+  },
+  {
+    "dim": "J",
+    "q": "你回家时间：",
+    "a": "算好时间等",
+    "b": "啥时候都行"
+  },
+  {
+    "dim": "P",
+    "q": "白天活动：",
+    "a": "间歇式",
+    "b": "持续性"
+  },
+  {
+    "dim": "J",
+    "q": "晒太阳时间：",
+    "a": "固定时段",
+    "b": "看阳光"
+  },
+  {
+    "dim": "P",
+    "q": "新一天开始：",
+    "a": "看状态",
+    "b": "一样流程"
+  },
+  {
+    "dim": "J",
+    "q": "使用猫砂时间：",
+    "a": "固定规律",
+    "b": "想用就用"
+  },
+  {
+    "dim": "P",
+    "q": "探索新地方：",
+    "a": "看心情",
+    "b": "都要检查"
+  },
+  {
+    "dim": "J",
+    "q": "每天必做之事：",
+    "a": "严格执行",
+    "b": "看情况"
+  },
+  {
+    "dim": "P",
+    "q": "下午活动：",
+    "a": "随机",
+    "b": "固定"
+  },
+  {
+    "dim": "J",
+    "q": "叫醒你的方式：",
+    "a": "同一时间",
+    "b": "不固定"
+  },
+  {
+    "dim": "P",
+    "q": "抓老鼠（如果有）：",
+    "a": "看兴趣",
+    "b": "职业"
+  },
+  {
+    "dim": "J",
+    "q": "睡觉位置变化：",
+    "a": "拒绝",
+    "b": "可以接受"
+  },
+  {
+    "dim": "P",
+    "q": "无聊找事：",
+    "a": "创新玩耍",
+    "b": "睡觉"
+  },
+  {
+    "dim": "J",
+    "q": "犯错后反应时间：",
+    "a": "立即补救",
+    "b": "等等看"
+  },
+  {
+    "dim": "P",
+    "q": "对变化的适应：",
+    "a": "慢慢来",
+    "b": "快速接受"
+  },
+  {
+    "dim": "J",
+    "q": "一天运动时间：",
+    "a": "固定时段",
+    "b": "随时"
+  },
+  {
+    "dim": "P",
+    "q": "对新事物接受：",
+    "a": "观望",
+    "b": "快速接受"
+  },
+  {
+    "dim": "J",
+    "q": "生活习惯：",
+    "a": "固定",
+    "b": "弹性"
+  },
+  {
+    "dim": "P",
+    "q": "对噪音反应：",
+    "a": "忽略",
+    "b": "关注"
+  },
+  {
+    "dim": "J",
+    "q": "吃饭前仪式：",
+    "a": "必须做完",
+    "b": "直接开吃"
+  },
+  {
+    "dim": "P",
+    "q": "对移动物体：",
+    "a": "有时追",
+    "b": "不一定"
+  },
+  {
+    "dim": "J",
+    "q": "每天固定检查：",
+    "a": "门窗",
+    "b": "不检查"
+  },
+  {
+    "dim": "P",
+    "q": "对陌生人：",
+    "a": "观察",
+    "b": "直接接触"
+  },
+  {
+    "dim": "J",
+    "q": "活动量：",
+    "a": "稳定",
+    "b": "波动"
+  },
+  {
+    "dim": "P",
+    "q": "对时间概念：",
+    "a": "不强求",
+    "b": "准时"
+  },
+  {
+    "dim": "J",
+    "q": "睡前活动：",
+    "a": "一样",
+    "b": "不同"
+  },
+  {
+    "dim": "P",
+    "q": "睡醒后：",
+    "a": "发呆",
+    "b": "清醒"
+  },
+  {
+    "dim": "J",
+    "q": "每天喝水：",
+    "a": "固定量",
+    "b": "看渴"
+  },
+  {
+    "dim": "P",
+    "q": "出门意愿：",
+    "a": "看天气",
+    "b": "随时"
+  }
+]
+;
+
+    var types = {
+      ISTJ:{n:'体制内猫',d:'极度规律主义猫。吃饭睡觉时间固定，反对一切打破日常的行为。',f:['每天准时等饭','对猫砂盆干净度要求极高','不接受任何计划外的变动','执行力满分']},
+      ISFJ:{n:'粘人小棉袄',d:'只认一个主人，寸步不离。你是它的全世界，它是你的小尾巴。',f:['只信任指定的主人','生病时会一直陪在身边','记得你的作息时间','温柔又忠诚']},
+      INFJ:{n:'忧郁诗人猫',d:'喜欢蹲在窗边望天，眼神里写着故事。表面高冷内心敏感，是只文艺青年猫。',f:['喜欢安静眺望远方','偶尔会深情望着你','内心戏丰富','需要独处空间']},
+      INTJ:{n:'幕后BOSS猫',d:'掌控一切但懒得理你。智商超高，默默观察，偶尔出手纠正你的错误。',f:['冷眼旁观一切','关键时候才出手','IQ超高','表面淡定实则掌控']},
+      ISTP:{n:'理工技术宅',d:'动手能力极强，所有东西都要拆开研究。擅长操作各种物体，拆家能力满分。',f:['研究一切可操作之物','擅长开门开柜子','破坏力与动手能力并存','实干家']},
+      ISFP:{n:'摆烂艺术家',d:'终极享乐主义。哪里舒服往哪躺，怎么舒服怎么来。及时行乐的代表。',f:['哪里舒服躺哪里','天塌下来也要睡觉','今朝有酒今朝醉','拒绝一切麻烦事']},
+      INFP:{n:'文艺emo猫',d:'偶尔深情，大部分时间在睡觉。内心戏丰富，看起来发呆其实在想重要的事情。',f:['喜欢安静思考猫生','有自己的一套价值观','偶尔会情绪化','其实很敏感']},
+      INTP:{n:'拆家哲学家',d:'研究一切然后拆掉。好奇心强，破坏力也强，是只爱好思考的熊孩子。',f:['万物皆可拆','边拆边思考','好奇心杀死猫','理论与破坏并存']},
+      ESTP:{n:'社交悍匪猫',d:'浪得飞起，谁都敢蹭。外面是世界才是它的领地，家里只是食堂。',f:['见到陌生人也不怕','随时准备出门浪','社交能力满分','家里只是食堂']},
+      ESFP:{n:'气氛组组长',d:'家里有它不可能无聊。带动全家节奏，跑酷跳舞拆家全能选手。',f:['精力永远旺盛','走到哪都是焦点','爱好跑酷跳舞','自带BGM']},
+      ENFP:{n:'人来疯猫',d:'家里有猫不够，必须有人。爱好社交，爱好折腾，是只热情的社牛猫。',f:['看见人就兴奋','爱好凑热闹','表达欲超强','社交NB症']},
+      ENTP:{n:'辩论达人猫',d:'吵架没输过，沟通能力满分。嘴硬心软特别喜欢和人对线。',f:['能动手绝不动口','狡辩能力满分','得理不饶人','其实心软']},
+      ESTJ:{n:'煤老板猫',d:'收保护费是日常。所有东西都得过它的手（包括你的）。家庭地位一目了然。',f:['收编所有财物','必须掌握家中大小事','执行力强','家庭地位最高']},
+      ESFJ:{n:'居委会主任猫',d:'爱管闲事第一名。家里每个人都归它管，操心命但是暖心。',f:['关心所有家庭成员','喜欢维持秩序','爱张罗闲事','温暖又话唠']},
+      ENFJ:{n:'中央空调猫',d:'对谁都好，但心里最爱的还是你。博爱但有底线，超级会来事。',f:['对所有人和蔼可亲','擅长察言观色','温暖体贴','外热内热']},
+      ENTJ:{n:'喵喵教主',d:'发号施令，全家听令。气场两米八，制定规则并要求执行。猫界的领导者。',f:['制定家庭规则','气场两米八','必须服从它','leader气质']}
+    };
+
+    var questions = [];
+    var answers = [];
+    var currentQ = 0;
+    var qElements = [];
+
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function init() {
+      questions = shuffle(allQuestions.slice()).slice(0, 15);
+      var container = document.getElementById('questions');
+      for (var i = 0; i < questions.length; i++) {
+        var q = questions[i];
+        var div = document.createElement('div');
+        div.className = 'question-card';
+        div.id = 'q' + i;
+        div.innerHTML = '<p class="question-num">第 ' + (i+1) + ' / ' + questions.length + ' 题</p>' +
+          '<p class="question-text">' + q.q + '</p>' +
+          '<div class="options">' +
+          '<div class="option" data-i="' + i + '" data-v="a">' + q.a + '</div>' +
+          '<div class="option" data-i="' + i + '" data-v="b">' + q.b + '</div>' +
+          '</div>';
+        container.appendChild(div);
+        qElements.push(div);
+      }
+      var opts = document.querySelectorAll('.option');
+      for (var j = 0; j < opts.length; j++) {
+        opts[j].addEventListener('click', function() {
+          var idx = parseInt(this.getAttribute('data-i'));
+          var val = this.getAttribute('data-v');
+          answer(idx, val);
+        });
+      }
+    }
+
+    function startTest() {
+      document.getElementById('intro').classList.remove('active');
+      showQ(0);
+    }
+
+    function showQ(index) {
+      for (var i = 0; i < qElements.length; i++) {
+        qElements[i].classList.remove('active');
+      }
+      document.getElementById('q' + index).classList.add('active');
+      var pct = ((index+1) / questions.length) * 100;
+      document.querySelector('.progress-bar').style.width = pct + '%';
+      currentQ = index;
+    }
+
+    function answer(index, val) {
+      answers[index] = val;
+      if (index < questions.length - 1) {
+        showQ(index + 1);
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      for (var i = 0; i < qElements.length; i++) {
+        qElements[i].classList.remove('active');
+      }
+      document.querySelector('.progress-bar').style.width = '100%';
+      var dimCount = {E:0, S:0, T:0, J:0};
+      for (var i = 0; i < questions.length; i++) {
+        var dim = questions[i].dim;
+        if (answers[i] === 'a') {
+          dimCount[dim]++;
+        }
+      }
+      var threshold = Math.ceil(questions.length / 4);
+      var E = dimCount.E >= threshold ? 'E' : 'I';
+      var S = dimCount.S >= threshold ? 'S' : 'N';
+      var T = dimCount.T >= threshold ? 'T' : 'F';
+      var J = dimCount.J >= threshold ? 'J' : 'P';
+      var type = E + S + T + J;
+      var info = types[type] || {n:'独一无二猫',d:'你的猫是独一无二的！',f:['独特的猫']};
+      document.getElementById('resultType').textContent = type;
+      document.getElementById('resultName').textContent = info.n;
+      document.getElementById('resultDesc').textContent = info.d;
+      document.getElementById('dimE').textContent = E;
+      document.getElementById('dimS').textContent = S;
+      document.getElementById('dimT').textContent = T;
+      document.getElementById('dimJ').textContent = J;
+      var featuresHtml = '<ul class="feature-list">';
+      for (var f = 0; f < info.f.length; f++) {
+        featuresHtml += '<li>' + info.f[f] + '</li>';
+      }
+      featuresHtml += '</ul>';
+      document.getElementById('resultFeatures').innerHTML = featuresHtml;
+      document.getElementById('result').classList.add('active');
+    }
+
+    window.onload = init;
+    </script>
+
+    <div id="questions"></div>
+
+    <div class="question-card" id="result">
+      <div class="result-card active">
+        <p class="question-num">测试完成</p>
+        <div class="result-type" id="resultType">???</div>
+        <div class="result-name" id="resultName">等待解析</div>
+        
+        <div class="dimension-result">
+          <div class="dim"><div class="dim-label">社交倾向</div><div class="dim-value" id="dimE">-</div></div>
+          <div class="dim"><div class="dim-label">感知方式</div><div class="dim-value" id="dimS">-</div></div>
+          <div class="dim"><div class="dim-label">决策方式</div><div class="dim-value" id="dimT">-</div></div>
+          <div class="dim"><div class="dim-label">生活节奏</div><div class="dim-value" id="dimJ">-</div></div>
+        </div>
+        
+        <div class="result-desc" id="resultDesc"></div>
+        
+        <div class="result-features" id="resultFeatures">
+          <h4>🐾 特点</h4>
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn" onclick="location.reload()">再做一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
